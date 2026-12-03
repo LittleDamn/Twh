@@ -4,299 +4,577 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TWH系列漫画 · 幸运抽奖</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e63946'/%3E%3Cpath d='M32 12l5.2 14.6 15.4.5-12.2 9.4 4.3 14.9L32 42.6 19.3 51.4l4.3-14.9-12.2-9.4 15.4-.5L32 12z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e63946'/%3E%3Cpath d='M32 12l5.2 14.6 15.4.5-12.2 9.4 4.3 14.9L32 42.6 19.3 51.4l4.3-14.9L11.4 27l15.4-.5z' fill='%23ffd166'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#222;color:#fff;padding:16px}
-.wrap{max-width:600px;margin:0 auto}
-.title{text-align:center;font-size:22px;color:#ffc857;margin-bottom:16px}
-.input-box{margin:12px 0}
-input{width:100%;padding:12px;border-radius:8px;border:none;font-size:16px}
-button{padding:12px 20px;border:none;border-radius:8px;background:#e63946;color:#fff;font-size:16px;cursor:pointer;margin:4px}
-button:disabled{background:#666}
-.wheel-box{position:relative;margin:30px auto;width:320px;height:320px}
-#wheel{width:100%;height:100%;border-radius:50%;transition:transform 4s cubic-bezier(0.2,0.8,0.2,1)}
-.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #ffc857}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;z-index:999}
-#modalContent{background:#333;padding:24px;border-radius:12px;text-align:center;max-width:90%;color:#fff}
-#qrImg{max-width:200px;margin:12px auto;display:block}
-.info-text{margin:8px 0}
+:root{
+  --red:#e63946;
+  --deep:#241a14;
+  --panel:#2f241d;
+  --panel-line:#5a4537;
+  --gold:#ffd166;
+  --orange:#f77f00;
+  --ink:#fff3e0;
+  --muted:#c9ae97;
+  --ok:#7ce38b;
+  --err:#ff7b7b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% -12%, #6b3322 0%, var(--deep) 58%),
+    var(--deep);
+  background-attachment:fixed;
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:22px 14px;
+}
+.screen{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:540px;}
+.hidden{display:none !important;}
+.card{
+  width:100%;
+  background:linear-gradient(180deg, var(--panel) 0%, #241b15 100%);
+  border:3px solid var(--panel-line);
+  border-radius:22px;
+  padding:34px 26px 30px;
+  box-shadow:0 20px 46px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  position:relative;
+}
+.card::before{ /* 漫画网点质感（顶部一排圆点） */
+  content:"";position:absolute;inset:8px;border:1px dashed rgba(255,209,102,.28);
+  border-radius:16px;pointer-events:none;
+}
+.logo{
+  font-size:46px;font-weight:900;letter-spacing:6px;color:var(--gold);
+  text-shadow:3px 3px 0 var(--red),6px 6px 0 rgba(0,0,0,.4);
+  text-align:center;line-height:1.1;
+}
+.logo .th{display:block;font-size:15px;font-weight:700;letter-spacing:10px;color:#e8c98a;margin-top:10px;text-shadow:none;}
+.subtitle{color:#f2b880;font-size:15px;letter-spacing:3px;text-align:center;}
+.key-box{display:flex;flex-direction:column;gap:12px;margin-top:10px;width:100%;}
+#keyInput{
+  background:#14100c;border:2px solid var(--panel-line);color:#fff;
+  border-radius:13px;padding:14px 16px;font-size:17px;letter-spacing:3px;
+  text-align:center;outline:none;width:100%;
+}
+#keyInput::placeholder{color:#8a7462;letter-spacing:1px;}
+#keyInput:focus{border-color:var(--gold);}
+.btn{
+  background:linear-gradient(180deg, #ffb703 0%, var(--orange) 100%);
+  color:#2a1600;border:none;border-radius:14px;
+  padding:15px 22px;font-size:19px;font-weight:800;font-family:inherit;
+  cursor:pointer;
+  box-shadow:0 6px 0 #b3541e, 0 12px 20px rgba(0,0,0,.35);
+  transition:transform .08s ease, box-shadow .08s ease, filter .2s;
+  width:100%;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b3541e, 0 8px 14px rgba(0,0,0,.3);}
+.btn:disabled{filter:grayscale(.75);cursor:not-allowed;opacity:.75;}
+.btn-again{
+  background:linear-gradient(180deg, #3c2c1e 0%, #2a1f16 100%);
+  color:var(--gold);border:2px solid var(--gold);
+  box-shadow:0 6px 0 #5b3a1e, 0 10px 18px rgba(0,0,0,.3);
+}
+.btn-again:active{transform:translateY(4px);box-shadow:0 2px 0 #5b3a1e, 0 8px 14px rgba(0,0,0,.3);}
+.btn:focus-visible,.lg-item:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+#keyMsg{margin-top:2px;font-size:14px;min-height:20px;text-align:center;}
+.err{color:var(--err);} .ok{color:var(--ok);}
+h2{font-size:21px;line-height:1.75;color:var(--gold);text-align:center;font-weight:800;}
+h2 b{color:#fff;}
+#wheelWrap{position:relative;width:100%;max-width:430px;aspect-ratio:1;margin:2px auto 0;}
+#wheel{width:100%;height:100%;display:block;}
+.pointer{
+  position:absolute;left:50%;top:-9px;transform:translateX(-50%);
+  width:0;height:0;z-index:6;
+  border-left:17px solid transparent;border-right:17px solid transparent;border-top:28px solid var(--gold);
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));
+}
+.pointer::after{content:"";position:absolute;left:-6px;top:-30px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid #a03a10;}
+#centerCap{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:var(--red);color:#fff;border-radius:50%;width:88px;height:88px;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;
+  border:4px solid var(--gold);box-shadow:0 8px 18px rgba(0,0,0,.45);z-index:4;
+  letter-spacing:2px;
+}
+.legend{width:100%;display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.lg-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:#2a201b;border:1px solid var(--panel-line);
+  border-radius:10px;padding:9px 14px;font-size:14px;
+}
+.lg-item .nm{color:var(--ink);}
+.lg-item .p{color:var(--gold);font-weight:800;white-space:nowrap;}
+#result{min-height:26px;font-size:20px;font-weight:800;color:var(--gold);text-align:center;line-height:1.6;}
+#drawNote{font-size:13px;color:var(--muted);text-align:center;line-height:1.7;}
+details{
+  width:100%;background:#241b16;border:1px dashed var(--panel-line);
+  border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);
+}
+summary{cursor:pointer;color:#e8c98a;font-weight:700;user-select:none;}
+.admin-note{font-size:13px;margin:8px 0;line-height:1.7;}
+.bar-row{margin:8px 0;}
+.bar-label{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-bottom:3px;color:#d8c3a8;}
+.bar-track{background:#16110e;border-radius:6px;height:11px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;min-width:0;}
+.bar-fill.show{background:var(--gold);}
+.bar-fill.act{background:var(--red);}
+.shake{animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+
+/* 兑换密钥卡片 */
+#keyCard{width:100%;display:none;flex-direction:column;gap:9px;background:#241b16;
+  border:1px dashed rgba(255,209,102,.45);border-radius:14px;padding:14px 16px;}
+#keyCard.show{display:flex;}
+.kc-title{font-size:15px;font-weight:800;color:var(--gold);text-align:center;letter-spacing:2px;}
+.kc-key{background:#14100c;border:2px solid var(--panel-line);border-radius:10px;
+  padding:11px 12px;font-size:16px;letter-spacing:2px;font-weight:800;color:var(--gold);
+  text-align:center;word-break:break-all;line-height:1.5;}
+.kc-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);}
+.kc-row .v{color:#ffe9c7;font-weight:700;text-align:right;word-break:break-all;}
+.kc-actions{display:flex;gap:8px;margin-top:2px;}
+.kc-actions .btn{font-size:15px;padding:11px 12px;border-radius:12px;
+  box-shadow:0 4px 0 #b3541e,0 8px 14px rgba(0,0,0,.3);}
+.kc-actions .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b3541e,0 5px 10px rgba(0,0,0,.3);}
+.kc-tip{font-size:12px;color:var(--muted);text-align:center;line-height:1.7;}
+.confetti{position:fixed;width:10px;height:14px;top:-24px;z-index:99;pointer-events:none;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(108vh) rotate(680deg);opacity:.85;}}
+@media (prefers-reduced-motion: reduce){
+  .btn{transition:none;}
+  .confetti{display:none;}
+  *{animation:none !important;}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="title">TWH系列漫画 · 幸运抽奖</div>
-<div class="input-box">
-<input id="pwdInput" placeholder="请输入密钥">
-</div>
-<div style="text-align:center">
-<button id="loginBtn">验证密钥</button>
-</div>
-<div class="wheel-box">
-<div class="pointer"></div>
-<canvas id="wheel"></canvas>
-</div>
-<div style="text-align:center;margin-top:12px">
-<button id="drawBtn" disabled>开始抽奖</button>
-</div>
+
+<!-- ================= 视图一：密钥校验 ================= -->
+<div id="screenKey" class="screen">
+  <div class="card">
+    <div class="logo">TWH<span class="th">系列漫画 · 读者福利</span></div>
+    <div class="subtitle">输入您的专属密钥，开启幸运抽奖</div>
+    <div class="key-box">
+      <input id="keyInput" placeholder="请输入抽奖密钥" autocomplete="off" spellcheck="false">
+      <button class="btn" id="btnKey">验证密钥</button>
+      <div id="keyMsg"></div>
+    </div>
+  </div>
 </div>
 
-<div id="modal">
-<div id="modalContent"></div>
+<!-- ================= 视图二：抽奖转盘 ================= -->
+<div id="screenDraw" class="screen hidden">
+  <div class="card">
+    <h2>感谢您阅读 <b>TWH 系列漫画</b><br>获得抽奖机会！</h2>
+    <div id="wheelWrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="880" height="880"></canvas>
+      <div id="centerCap">开始<br>抽奖</div>
+    </div>
+    <button class="btn" id="btnDraw">去抽奖☞</button>
+    <div id="result"></div>
+    <div id="keyCard">
+      <div class="kc-title">✦ 兑 换 密 钥 ✦</div>
+      <div class="kc-key" id="kcKey">—</div>
+      <div class="kc-row"><span>奖项</span><span class="v" id="kcPrize">—</span></div>
+      <div class="kc-row"><span>中奖日期</span><span class="v" id="kcDate">—</span></div>
+      <div class="kc-row"><span>设备码</span><span class="v" id="kcDevice">—</span></div>
+      <div class="kc-actions">
+        <button class="btn" id="btnCopyKey">复制密钥</button>
+      </div>
+      <div class="kc-tip">凭此密钥前往 UNPWD.html 解密验证后领奖</div>
+    </div>
+    <button class="btn btn-again hidden" id="btnAgain">再来一次</button>
+    <div id="drawNote"></div>
+    <div class="legend" id="legend"></div>
+    <details>
+      <summary>概率设置（管理员查看）</summary>
+      <div class="admin-note" id="adminNote"></div>
+      <div id="adminBars"></div>
+    </details>
+  </div>
 </div>
 
 <script>
-let config = {};
-let prizeList = [];
-let passwordList = [];
-let ascMap = {vendor:{},browser:{},model:{}};
-let loginKey = "";
-let isAdminKey = false;
-let canDraw = false;
-let deviceCode = "";
-const canvas = document.getElementById('wheel');
-const ctx = canvas.getContext('2d');
-canvas.width = 320;
-canvas.height = 320;
+/* ================================================================
+ * 数据来源（仅运行时读取，不内置任何数据）
+ *   password.txt —— 每一行一个有效密钥（密钥永久有效，可重复抽奖）
+ *   prize.txt    —— 第一行是奖项个数 N；之后每行一个奖项
+ *                    格式一：奖品名,显示概率%          （逗号/中文逗号/冒号均可）
+ *                    格式二：奖品名,显示概率%,实际权重% （第三列可选：直接指定真实抽取权重）
+ * 说明：页面按 prize.txt 的「显示概率」绘制转盘与公示列表；
+ *       实际抽取按 ACTUAL_BIAS 对显示概率做加权变换（见 buildActual），
+ *       使大奖实际更难命中——公示概率与真实概率并不相同。
+ * 注意：必须通过本地服务器（http）打开页面才能读取 txt；
+ *       直接双击 file:// 打开时浏览器禁止读取本地文件，页面会提示错误。
+ * ================================================================ */
+var ACTUAL_BIAS = 1.6; // 偏置系数：>1 时高概率奖项更常中、低概率奖项更难中；=1 时完全按显示概率抽
 
-async function loadAllFile(){
-    const [cRes,pRes,passRes,ascRes] = await Promise.all([
-        fetch("config.txt"),
-        fetch("prize.txt"),
-        fetch("password.txt"),
-        fetch("ASC.txt")
-    ]);
-    if(!cRes.ok || !pRes.ok || !passRes.ok || !ascRes.ok) throw new Error("配置文件缺失");
-    const cText = await cRes.text();
-    const pText = await pRes.text();
-    const passText = await passRes.text();
-    const ascText = await ascRes.text();
+var KEYS = [];
+var PRIZES = [];  // {name, prob:显示概率(%), actual:可选实际权重}
+var ACTUAL = [];  // 归一化后的真实抽取概率(0~1)
+var DECLARED = 0; // prize.txt 第一行声明的个数
 
-    config = {};
-    cText.split("\n").forEach(line=>{
-        line=line.trim();
-        if(!line||line.startsWith("#"))return;
-        const [k,v]=line.split("=",2);
-        config[k.trim()]=v.trim();
-    })
+var $ = function(id){ return document.getElementById(id); };
+var wheel = $('wheel'), ctx = wheel.getContext('2d');
+var CX = wheel.width/2, CY = wheel.height/2, R = wheel.width/2 - 8;
+var TWO_PI = Math.PI*2;
+var PALETTE = ['#e63946','#f77f00','#ffd166','#43aa8b','#4d96ff','#9b5de5','#f94144','#f3722c','#f9c74f','#90be6d','#577590','#f72585'];
 
-    prizeList = [];
-    pText.split("\n").forEach(line=>{
-        line=line.trim();
-        if(!line||line.startsWith("#"))return;
-        const arr = line.split(",");
-        prizeList.push({name:arr[0],weight:Number(arr[1])})
-    })
+var rotation = 0;        // 转盘当前累计旋转角（弧度）
+var sectorCenters = [];  // 每项扇形中心角（未旋转坐标系，弧度）
+var spinning = false;
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    passwordList = passText.split("\n").map(i=>i.trim()).filter(i=>i&&!i.startsWith("#"));
-
-    const ascLines = ascText.split("\n");
-    let section = "";
-    ascLines.forEach(l=>{
-        l=l.trim();
-        if(l=="#vendor"){section="vendor";return}
-        if(l=="#browser"){section="browser";return}
-        if(l=="#model"){section="model";return}
-        if(!l||l.startsWith("#"))return;
-        const [code,name]=l.split(",");
-        ascMap[section][code.trim()]=name.trim();
-    })
-}
-
-function getDeviceInfo(){
-    const ua = navigator.userAgent;
-    let vendorCode = "U";
-    let browserCode = "U";
-    let modelCode = "00";
-    if(/Windows NT/i.test(ua)) vendorCode="W";
-    else if(/iPhone|iPad/i.test(ua)) vendorCode="A";
-    else if(/Xiaomi|Mi/i.test(ua)) vendorCode="X";
-    else if(/HUAWEI/i.test(ua)) vendorCode="H";
-    else if(/OPPO/i.test(ua)) vendorCode="O";
-    else if(/vivo/i.test(ua)) vendorCode="V";
-    else if(/Samsung/i.test(ua)) vendorCode="S";
-    else if(/Android/i.test(ua)) vendorCode="D";
-
-    if(/Chrome/i.test(ua)&&!/Edg/.test(ua)) browserCode="C";
-    else if(/Edg/i.test(ua)) browserCode="E";
-    else if(/Firefox/i.test(ua)) browserCode="F";
-    else if(/Safari/i.test(ua)&&!/Chrome/.test(ua)) browserCode="S";
-
-    if(/iPhone/i.test(ua)) modelCode="01";
-    else if(/Xiaomi/i.test(ua)) modelCode="03";
-    else if(/Samsung/i.test(ua)) modelCode="09";
-    else modelCode="00";
-
-    const randStr = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    let rand2 = "";
-    for(let i=0;i<2;i++) rand2 += randStr[Math.floor(Math.random()*randStr.length)];
-    deviceCode = vendorCode + browserCode + modelCode + rand2;
-    return {vendorCode,browserCode,modelCode,rand2};
-}
-
-function getUniquePrefix(){
-    const names = prizeList.map(p=>p.name);
-    const prefixArr = [];
-    for(let name of names){
-        let pre = "";
-        for(let i=0;i<name.length;i++){
-            pre += name[i];
-            if(!prefixArr.includes(pre)){
-                prefixArr.push(pre);
-                break;
-            }
-        }
+/* ---------------- 数据读取与解析 ---------------- */
+function parsePrize(lines){
+  var arr = [];
+  if(lines.length && /^\d+$/.test(lines[0].trim())) DECLARED = parseInt(lines[0].trim(),10);
+  for(var i=1;i<lines.length;i++){
+    var line = lines[i].trim();
+    if(!line) continue;
+    line = line.replace(/^\d+\s*[\.、)]\s*/, ''); // 容错：允许“1、奖品,2%”式序号
+    var parts = line.split(/[,，:：]\s*/);
+    if(parts.length < 2) continue;
+    var name = parts[0].trim();
+    var disp = parseFloat(String(parts[1]).replace(/[%％]/g,''));
+    var act = null;
+    if(parts.length >= 3){
+      var a = parseFloat(String(parts[2]).replace(/[%％]/g,''));
+      if(!isNaN(a)) act = a;
     }
-    const map = {};
-    for(let i=0;i<prizeList.length;i++) map[prizeList[i].name]=prefixArr[i];
-    return map;
+    if(!name || isNaN(disp)) continue;
+    arr.push({name:name, prob:disp, actual:act});
+  }
+  return arr;
 }
 
-function calcCheckCode(raw){
-    let s = 0;
-    for(let c of raw){
-        s = (s + c.charCodeAt(0)*11) % 99;
-    }
-    return String(s).padStart(2,"0");
+function buildActual(){
+  ACTUAL = PRIZES.map(function(p){
+    var w = (p.actual != null && !isNaN(p.actual)) ? p.actual : Math.pow(p.prob/100, ACTUAL_BIAS);
+    return Math.max(w, 0);
+  });
+  var sum = ACTUAL.reduce(function(a,b){return a+b;},0) || 1;
+  ACTUAL = ACTUAL.map(function(v){return v/sum;});
+}
+
+function loadData(){
+  return fetch('password.txt',{cache:'no-store'})
+    .then(function(r1){ if(!r1.ok) throw new Error('password.txt'); return r1.text(); })
+    .then(function(pw){
+      return fetch('prize.txt',{cache:'no-store'}).then(function(r2){
+        if(!r2.ok) throw new Error('prize.txt'); return r2.text();
+      }).then(function(pr){
+        KEYS = pw.split(/\r?\n/).map(function(s){return s.trim();}).filter(function(s){return s.length;});
+        PRIZES = parsePrize(pr.split(/\r?\n/));
+        if(!KEYS.length || !PRIZES.length) throw new Error('empty files');
+      });
+    })
+    .then(function(){
+      buildActual();
+      renderLegend();
+      renderAdmin();
+      drawWheel();
+    })
+    .catch(function(){
+      var msg = $('keyMsg');
+      msg.className = 'err';
+      msg.textContent = '无法读取 password.txt / prize.txt：请将三个文件放在同一目录，并通过本地服务器打开页面（在该目录执行 python3 -m http.server）。';
+      $('keyInput').disabled = true;
+      $('btnKey').disabled = true;
+    });
+}
+
+/* ---------------- 视图二：公示列表与管理员面板 ---------------- */
+function renderLegend(){
+  var el = $('legend');
+  el.innerHTML = '';
+  PRIZES.forEach(function(p){
+    var row = document.createElement('div');
+    row.className = 'lg-item';
+    var nm = document.createElement('span');
+    nm.className = 'nm'; nm.textContent = p.name;
+    var pc = document.createElement('span');
+    pc.className = 'p'; pc.textContent = p.prob + '%';
+    row.appendChild(nm); row.appendChild(pc);
+    el.appendChild(row);
+  });
+}
+
+function renderAdmin(){
+  var note = $('adminNote');
+  var info = '偏置系数 ACTUAL_BIAS = ' + ACTUAL_BIAS + '（>1 时大奖更难中，=1 则按公示概率抽取）';
+  if(DECLARED && DECLARED !== PRIZES.length) info += '；prize.txt 首行声明 ' + DECLARED + ' 个，实际读取 ' + PRIZES.length + ' 个，以实际为准';
+  note.textContent = info;
+  var bars = $('adminBars');
+  bars.innerHTML = '';
+  PRIZES.forEach(function(p,i){
+    var disp = p.prob, act = ACTUAL[i]*100;
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    var lab = document.createElement('div');
+    lab.className = 'bar-label';
+    var nm = document.createElement('span'); nm.textContent = p.name;
+    var vals = document.createElement('span'); vals.textContent = '公示 ' + disp + '% ｜ 实际 ' + act.toFixed(2) + '%';
+    lab.appendChild(nm); lab.appendChild(vals);
+    var tr = document.createElement('div'); tr.className = 'bar-track';
+    var f1 = document.createElement('div'); f1.className = 'bar-fill show'; f1.style.width = Math.max(disp,0.4) + '%';
+    var f2 = document.createElement('div'); f2.className = 'bar-fill act'; f2.style.width = Math.max(act,0.4) + '%';
+    tr.appendChild(f1); tr.appendChild(f2);
+    row.appendChild(lab); row.appendChild(tr);
+    bars.appendChild(row);
+  });
+}
+
+/* ---------------- 转盘绘制（按公示概率） ---------------- */
+function drawWheel(){
+  ctx.clearRect(0,0,wheel.width,wheel.height);
+  ctx.save();
+  ctx.translate(CX,CY);
+  ctx.rotate(rotation);
+  ctx.translate(-CX,-CY);
+  var total = PRIZES.reduce(function(a,p){return a+p.prob;},0) || 1;
+  var start = 0;
+  sectorCenters = [];
+  PRIZES.forEach(function(p,i){
+    var sweep = (p.prob/total)*TWO_PI;
+    ctx.beginPath();
+    ctx.moveTo(CX,CY);
+    ctx.arc(CX,CY,R,start,start+sweep);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,18,8,.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    var mid = start + sweep/2;
+    sectorCenters.push(mid);
+    ctx.save();
+    ctx.translate(CX,CY);
+    ctx.rotate(mid);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = 6;
+    var fs = PRIZES.length > 8 ? 24 : 32;
+    ctx.font = 'bold ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    var short = p.name.length > 8 ? p.name.slice(0,8)+'…' : p.name;
+    ctx.fillText(short + ' ' + p.prob + '%', R-20, 11);
+    ctx.restore();
+    start += sweep;
+  });
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(CX,CY,R+4,0,TWO_PI);
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 12; ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX,CY,R+12,0,TWO_PI);
+  ctx.strokeStyle = '#5b3a1e'; ctx.lineWidth = 4; ctx.stroke();
+}
+
+/* ---------------- 真实抽取（偏置概率） ---------------- */
+function pickIndex(){
+  var r = Math.random(), acc = 0;
+  for(var i=0;i<ACTUAL.length;i++){
+    acc += ACTUAL[i];
+    if(r <= acc) return i;
+  }
+  return ACTUAL.length-1;
+}
+
+/* ---------------- 抽奖：转盘动画 + 开奖 ---------------- */
+function spinTo(idx, done){
+  var c = sectorCenters[idx];
+  var targetMod = ((-Math.PI/2 - c) % TWO_PI + TWO_PI) % TWO_PI;
+  var base = ((rotation % TWO_PI) + TWO_PI) % TWO_PI;
+  var delta = ((targetMod - base) % TWO_PI + TWO_PI) % TWO_PI;
+  var finalRot = rotation + delta + TWO_PI*(6 + Math.floor(Math.random()*3));
+  if(reduced){ rotation = finalRot; drawWheel(); done(); return; }
+  var from = rotation, t0 = performance.now(), dur = 4200;
+  function frame(now){
+    var t = Math.min(1,(now-t0)/dur);
+    var e = 1 - Math.pow(1-t,3);
+    rotation = from + (finalRot-from)*e;
+    drawWheel();
+    if(t < 1) requestAnimationFrame(frame); else done();
+  }
+  requestAnimationFrame(frame);
+}
+
+function confetti(){
+  if(reduced) return;
+  var colors = ['#e63946','#ffd166','#f77f00','#43aa8b','#4d96ff','#f9c74f'];
+  for(var i=0;i<34;i++){
+    var d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = (Math.random()*100).toFixed(2) + 'vw';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.6 + Math.random()*1.5).toFixed(2) + 's';
+    d.style.animationDelay = (Math.random()*0.35).toFixed(2) + 's';
+    d.style.transform = 'rotate(' + Math.floor(Math.random()*360) + 'deg)';
+    document.body.appendChild(d);
+    (function(node){ setTimeout(function(){ node.remove(); }, 3600); })(d);
+  }
+}
+
+
+/* ================= 兑换密钥生成 =================
+ * 格式：奖项唯一前缀 + YYMMDD + 厂商1+浏览器1+型号2+序号2 + 校验2
+ * 与 UNPWD.html 的解密规则完全对应：
+ *   校验码 = KEYCHARS[字符ASCII和 % 36] + KEYCHARS[(字符ASCII和 / 36) % 36]
+ * ================================================= */
+var KEYCHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function calcKeyCheck(x, yymmdd, cc){
+  var s = x + yymmdd + cc, sum = 0;
+  for(var i=0;i<s.length;i++) sum += s.charCodeAt(i);
+  return KEYCHARS.charAt(sum % 36) + KEYCHARS.charAt(Math.floor(sum/36) % 36);
+}
+
+/* 奖项唯一前缀：从首字开始逐位加长，直到所有奖品互不相同 */
+function prizeCode(name){
+  var names = PRIZES.map(function(p){ return p.name; });
+  var len = 1;
+  while(len <= name.length){
+    var pre = name.slice(0, len), cnt = 0;
+    for(var i=0;i<names.length;i++){ if(names[i].slice(0,len) === pre) cnt++; }
+    if(cnt === 1) return pre;
+    len++;
+  }
+  return name;
+}
+
+/* 设备码：厂商1 + 浏览器1 + 型号2 + 序号2（总 6 位） */
+var seqCache = null;
+function getDeviceCode(){
+  var ua = navigator.userAgent;
+  var vendor = 'U', browser = 'U', model = '00';
+  if(/Windows NT/i.test(ua)) vendor = 'W';
+  else if(/iPhone|iPad/i.test(ua)) vendor = 'A';
+  else if(/Xiaomi|Mi/i.test(ua)) vendor = 'X';
+  else if(/HUAWEI/i.test(ua)) vendor = 'H';
+  else if(/OPPO/i.test(ua)) vendor = 'O';
+  else if(/vivo/i.test(ua)) vendor = 'V';
+  else if(/Samsung/i.test(ua)) vendor = 'S';
+  else if(/Android/i.test(ua)) vendor = 'D';
+
+  if(/Edg/i.test(ua)) browser = 'E';
+  else if(/Chrome/i.test(ua)) browser = 'C';
+  else if(/Firefox/i.test(ua)) browser = 'F';
+  else if(/Safari/i.test(ua)) browser = 'S';
+
+  if(/iPhone/i.test(ua)) model = '01';
+  else if(/Xiaomi/i.test(ua)) model = '03';
+  else if(/Samsung/i.test(ua)) model = '09';
+
+  if(!seqCache){
+    seqCache = String(Math.floor(Math.random()*90)+10);
+  }
+  return vendor + browser + model + seqCache;
 }
 
 function makePrizeKey(prizeName){
-    const prefixMap = getUniquePrefix();
-    const pre = prefixMap[prizeName];
-    const d = new Date();
-    const yy = String(d.getFullYear()).slice(-2);
-    const mm = String(d.getMonth()+1).padStart(2,"0");
-    const dd = String(d.getDate()).padStart(2,"0");
-    const yymmdd = yy+mm+dd;
-    const raw = pre+yymmdd+deviceCode;
-    const ck = calcCheckCode(raw);
-    return pre+yymmdd+deviceCode+ck;
+  var d = new Date();
+  var yymmdd = String(d.getFullYear()).slice(-2)
+             + String(d.getMonth()+1).padStart(2,'0')
+             + String(d.getDate()).padStart(2,'0');
+  var cc = getDeviceCode();
+  var pre = prizeCode(prizeName);
+  return pre + yymmdd + cc + calcKeyCheck(pre, yymmdd, cc);
 }
 
-// 草料API生成二维码
-function getQrImgSrc(keyStr){
-    return `https://api.2dcode.biz/v1/create-qr-code?data=${encodeURIComponent(keyStr)}`;
+function isNoPrize(name){ return /谢谢|未中奖|再来/.test(name); }
+
+function showKeyCard(prizeName){
+  var key = makePrizeKey(prizeName);
+  $('kcKey').textContent = key;
+  $('kcPrize').textContent = prizeName;
+  $('kcDevice').textContent = key.slice(prizeCode(prizeName).length + 6, key.length - 2);
+  var yy = '20' + key.slice(prizeCode(prizeName).length, prizeCode(prizeName).length + 2);
+  var dRaw = key.slice(prizeCode(prizeName).length + 2, prizeCode(prizeName).length + 6);
+  $('kcDate').textContent = yy + '年' + dRaw.slice(0,2) + '月' + dRaw.slice(2,4) + '日';
+  $('keyCard').classList.add('show');
+}
+function hideKeyCard(){ $('keyCard').classList.remove('show'); }
+
+function copyKey(){
+  var text = $('kcKey').textContent;
+  var btn = $('btnCopyKey');
+  function done(){ var old = btn.textContent; btn.textContent = '已复制 ✓';
+    setTimeout(function(){ btn.textContent = old; }, 1200); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  }else{ fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
 }
 
-function showModal(html){
-    document.getElementById("modalContent").innerHTML = html;
-    document.getElementById("modal").style.display = "flex";
-}
-function hideModal(){
-    document.getElementById("modal").style.display = "none";
+/* ---------------- 交互：密钥校验 ---------------- */
+$('btnKey').addEventListener('click', verifyKey);
+$('keyInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') verifyKey(); });
+
+function verifyKey(){
+  var v = $('keyInput').value.trim();
+  var msg = $('keyMsg');
+  if(!v){ msg.className = 'err'; msg.textContent = '请输入密钥'; return; }
+  if(KEYS.indexOf(v) !== -1){
+    msg.className = 'ok';
+    msg.textContent = '密钥有效，欢迎参加抽奖！';
+    setTimeout(function(){
+      $('screenKey').classList.add('hidden');
+      $('screenDraw').classList.remove('hidden');
+      enterDraw();
+    }, 420);
+  }else{
+    msg.className = 'err';
+    msg.textContent = '密钥无效，请检查后重试';
+    var box = $('keyInput');
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  }
 }
 
-function drawWheel(targetIndex){
-    const n = prizeList.length;
-    const degPer = 360/n;
-    ctx.clearRect(0,0,320,320);
-    const r = 150;
-    const colors = ["#e63946","#ffc857","#457b9d","#2a9d8f","#f4a261","#264653"];
-    for(let i=0;i<n;i++){
-        const start = degPer*i * Math.PI /180;
-        const end = degPer*(i+1)*Math.PI/180;
-        ctx.beginPath();
-        ctx.moveTo(160,160);
-        ctx.arc(160,160,r,start,end);
-        ctx.fillStyle = colors[i%colors.length];
-        ctx.fill();
-        ctx.strokeStyle="#fff";
-        ctx.stroke();
-        ctx.save();
-        ctx.translate(160,160);
-        ctx.rotate(start + (end-start)/2);
-        ctx.fillStyle="#fff";
-        ctx.font="14px sans-serif";
-        ctx.fillText(prizeList[i].name,70,5);
-        ctx.restore();
-    }
-    const totalRotate = 360*8 + (degPer*(n-targetIndex) - degPer/2);
-    canvas.style.transition = "transform 4s cubic-bezier(0.2,0.8,0.2,1)";
-    canvas.style.transform = `rotate(${totalRotate}deg)`;
+/* ---------------- 交互：抽奖流程 ---------------- */
+function enterDraw(){
+  hideKeyCard();
+  $('btnDraw').disabled = false;
+  $('btnAgain').classList.add('hidden');
+  $('drawNote').textContent = '公示概率：各奖项按上方列表比例公示；密钥永久有效，可重复抽奖。';
+  $('result').textContent = '';
 }
 
-function getRandomPrize(bias){
-    let total = 0;
-    prizeList.forEach(p=>{
-        total += p.weight * bias;
-    })
-    let r = Math.random()*total;
-    for(let p of prizeList){
-        r -= p.weight*bias;
-        if(r<=0) return p;
-    }
-    return prizeList[prizeList.length-1];
-}
-
-function getDrawCount(){
-    const k = "draw_"+loginKey;
-    const v = localStorage.getItem(k)||"0";
-    return Number(v);
-}
-function addDrawCount(){
-    const k = "draw_"+loginKey;
-    const now = getDrawCount();
-    localStorage.setItem(k,now+1);
-}
-function getBias(){
-    const cnt = getDrawCount();
-    const dec = Number(config.decPerDraw||0.1);
-    const minB = Number(config.minBias||1);
-    const initB = Number(config.initBias||1.6);
-    const b = initB - cnt*dec;
-    return Math.max(b,minB);
-}
-
-document.getElementById("loginBtn").onclick = async ()=>{
-    await loadAllFile();
-    const inputKey = document.getElementById("pwdInput").value.trim();
-    loginKey = inputKey;
-    isAdminKey = inputKey === config.adminKey;
-    if(passwordList.includes(inputKey) || isAdminKey){
-        canDraw=true;
-        document.getElementById("drawBtn").disabled=false;
-        getDeviceInfo();
-        showModal(`<div><h3>✅密钥验证成功</h3><p>可以开始抽奖</p><button onclick="hideModal()">确定</button></div>`)
+function doDraw(){
+  if(spinning) return;
+  spinning = true;
+  $('btnDraw').disabled = true;
+  $('btnAgain').classList.add('hidden');
+  $('result').textContent = '转盘转动中…';
+  var idx = pickIndex();
+  hideKeyCard();
+  spinTo(idx, function(){
+    var name = PRIZES[idx].name;
+    if(isNoPrize(name)){
+      $('result').textContent = name;
+      hideKeyCard();
     }else{
-        showModal(`<div><h3>❌密钥无效</h3><button onclick="hideModal()">关闭</button></div>`)
+      $('result').textContent = '恭喜您抽中：' + name;
+      showKeyCard(name);
+      confetti();
     }
+    $('btnDraw').disabled = false;
+    $('btnAgain').classList.remove('hidden');
+    spinning = false;
+  });
 }
+$('btnCopyKey').addEventListener('click', copyKey);
+$('btnDraw').addEventListener('click', doDraw);
+$('btnAgain').addEventListener('click', doDraw);
 
-document.getElementById("drawBtn").onclick = ()=>{
-    if(!canDraw)return;
-    document.getElementById("drawBtn").disabled=true;
-    const bias = getBias();
-    const prize = getRandomPrize(bias);
-    const idx = prizeList.findIndex(i=>i.name===prize.name);
-    drawWheel(idx);
-    setTimeout(()=>{
-        addDrawCount();
-        if(prize.name === "谢谢支持"){
-            showModal(`
-                <h2>谢谢支持</h2>
-                <p>本次未中奖</p>
-                <button onclick="hideModal()">关闭</button>
-            `)
-        }else if(prize.name === "再来一次"){
-            showModal(`
-                <h2>🎉再来一次</h2>
-                <p>获得额外抽奖机会</p>
-                <button onclick="hideModal();document.getElementById('drawBtn').disabled=false;">继续</button>
-            `)
-        }else{
-            const key = makePrizeKey(prize.name);
-            const qrSrc = getQrImgSrc(key);
-            showModal(`
-                <h2>🎉恭喜中奖</h2>
-                <p class="info-text">奖品：${prize.name}</p>
-                <p class="info-text">兑换密钥：<b>${key}</b></p>
-                <img id="qrImg" src="${qrSrc}" alt="二维码">
-                <p class="info-text">扫码复制密钥，前往UNPWD.html验证</p>
-                <button onclick="hideModal();document.getElementById('drawBtn').disabled=false;">关闭</button>
-            `)
-        }
-    },4200)
-}
+loadData();
 </script>
 </body>
 </html>
